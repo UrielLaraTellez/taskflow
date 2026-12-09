@@ -59,3 +59,13 @@
 **Alternatives:** Random UUIDs, which are not guessable but are larger and fragment indexes; time-ordered UUIDs (UUIDv7), which avoid most of the index fragmentation.
 
 **Consequences:** Acceptable here: there is no authentication, no per-user data and no sensitive information. Gaps after deletions are expected. Revisit when authentication or sensitive data is added.
+
+## 2026-12-08 — First EC2 deployment: Amazon Linux 2023 on t3.small
+
+**Context:** TaskFlow V1 needs a manual deployment before automating it with Terraform.
+
+**Decision:** Amazon Linux 2023, t3.small (x86_64, 2 GiB), default VPC, 8 GiB gp3. Security group allows SSH and 8080 only from my public IP. Host firewall (ufw) is not used; the security group is the single network control.
+
+**Alternatives:** t3.micro (1 GiB: too tight, the JVM uses ~575 MB), Ubuntu (more familiar, fewer AWS defaults), custom VPC by hand (deferred to the Terraform phase).
+
+**Consequences:** public IP changes on stop/start (no Elastic IP yet); the jar is built on the instance for now because uploads from my home network were too slow.
