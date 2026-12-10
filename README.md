@@ -18,6 +18,23 @@ Maven is not needed; the project includes the Maven Wrapper (`./mvnw`).
 
 The API starts on `http://localhost:8080` using an in-memory H2 database. Data is lost on every restart.
 
+## Running with the prod profile
+
+The `prod` profile connects to PostgreSQL (RDS). On startup, Flyway applies the migrations in `src/main/resources/db/migration` and Hibernate validates the schema (`ddl-auto=validate`). Connection settings come from environment variables:
+
+| Variable | Example |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://<rds-endpoint>:5432/<database>?sslmode=require` |
+| `DB_USERNAME` | `<username>` |
+| `DB_PASSWORD` | `<password>` |
+
+```bash
+./mvnw clean package
+SPRING_PROFILES_ACTIVE=prod java -jar target/taskflow-0.0.1-SNAPSHOT.jar
+```
+
+The app fails at startup if any variable is missing. Keep real values out of the repository; on the server they are loaded by systemd from a root-only environment file (see [`docs/decisions.md`](docs/decisions.md)).
+
 ## API
 
 | Method | Path | Description | Success |
